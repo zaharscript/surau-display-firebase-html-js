@@ -27,6 +27,7 @@ import ajk from "@/assets/ustaz/kelas_mengaji.png";
 import ziarah from "@/assets/ustaz/ziarah.jpeg";
 import mengaji from "@/assets/ustaz/kelas_mengaji.png";
 import agm from "@/assets/ustaz/mesyuarat_agung_khas.jpg";
+import dalailulKhairat from "@/assets/ustaz/dalailul_khairat.jpeg";
 import liveAbuZaki from "@/assets/ustaz_live/dr-abu-zaki.png";
 import liveKhairatul from "@/assets/ustaz_live/dr_khairatul.png";
 import liveRamli from "@/assets/ustaz_live/Hj_ramli.png";
@@ -56,6 +57,7 @@ import liveAjk from "@/assets/ustaz_live/kelas_mengaji.png";
 import liveZiarah from "@/assets/ustaz_live/ziarah.png";
 import livemengaji from "@/assets/ustaz_live/kelas_mengaji.png";
 import liveagm from "@/assets/ustaz_live/mesyuarat_agung_khas.jpg";
+import liveDalailulKhairat from "@/assets/ustaz_live/dalailul_khairat_live.jpeg";
 
 const SPEAKER_PHOTOS: Record<string, string> = {
   fahmi,
@@ -124,13 +126,22 @@ function findSpeakerPhoto(
   photos: Record<string, string>,
   rayaPhoto: string,
   mengajiPhoto: string,
-  agmPhoto: string
+  agmPhoto: string,
+  dalailulKhairatPhoto: string
 ) {
   const search = `${penceramah ?? ""} ${tajuk ?? ""}`.toLocaleLowerCase("ms-MY");
   if (!search.trim()) return null;
 
   // Raya artwork always takes priority over a named speaker.
   if (search.includes("aidiladha")) return rayaPhoto;
+
+  if (
+  search.includes("dalailul khairat") ||
+  search.includes("dalail khairat")
+) {
+  return dalailulKhairatPhoto;
+}
+
 
   if (search.includes("mengaji")) return mengajiPhoto;
 
@@ -148,9 +159,9 @@ function findSpeakerPhoto(
 }
 
 export function getSpeakerPhoto(penceramah?: string, tajuk?: string) {
-  return findSpeakerPhoto(penceramah, tajuk, SPEAKER_PHOTOS, solatRaya, mengaji, agm);
+  return findSpeakerPhoto(penceramah, tajuk, SPEAKER_PHOTOS, solatRaya, mengaji, agm, dalailulKhairat);
 }
 
 export function getLiveSpeakerPhoto(penceramah?: string, tajuk?: string) {
-  return findSpeakerPhoto(penceramah, tajuk, LIVE_SPEAKER_PHOTOS, liveSolatRaya, livemengaji, liveagm);
+  return findSpeakerPhoto(penceramah, tajuk, LIVE_SPEAKER_PHOTOS, liveSolatRaya, livemengaji, liveagm, liveDalailulKhairat );
 }

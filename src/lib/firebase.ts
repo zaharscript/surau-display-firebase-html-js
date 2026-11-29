@@ -1,60 +1,89 @@
-import { initializeApp, getApps, getApp } from "firebase/app";
+import { initializeApp, getApps, getApp, type FirebaseOptions } from "firebase/app";
 import { getAnalytics, isSupported } from "firebase/analytics";
 import { getAuth } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
 import { getStorage } from "firebase/storage";
 
-const productionFirebaseConfig = {
-  apiKey: "AIzaSyB_rlJIsxAJGzPqMZqq5BX6l9eEM8KQU2g",
-  authDomain: "surau-digital-display.firebaseapp.com",
-  projectId: "surau-digital-display",
-  storageBucket: "surau-digital-display.firebasestorage.app",
-  messagingSenderId: "968646006236",
-  appId: "1:968646006236:web:1cbd212aaec55d12172b19",
-};
+const environment = import.meta.env.DEV ? "development" : "production";
 
-function getDevelopmentFirebaseConfig() {
-  const requiredEnv = (name: string, value: string | undefined) => {
-    if (!value) {
-      throw new Error(`Missing ${name}; configure the Surau Display development Firebase app.`);
-    }
-    return value;
-  };
+const env = import.meta.env.DEV
+  ? ({
+      apiKey: ["VITE_FIREBASE_DEV_API_KEY", import.meta.env["VITE_FIREBASE_DEV_API_KEY"]],
+      authDomain: [
+        "VITE_FIREBASE_DEV_AUTH_DOMAIN",
+        import.meta.env["VITE_FIREBASE_DEV_AUTH_DOMAIN"],
+      ],
+      projectId: ["VITE_FIREBASE_DEV_PROJECT_ID", import.meta.env["VITE_FIREBASE_DEV_PROJECT_ID"]],
+      storageBucket: [
+        "VITE_FIREBASE_DEV_STORAGE_BUCKET",
+        import.meta.env["VITE_FIREBASE_DEV_STORAGE_BUCKET"],
+      ],
+      messagingSenderId: [
+        "VITE_FIREBASE_DEV_MESSAGING_SENDER_ID",
+        import.meta.env["VITE_FIREBASE_DEV_MESSAGING_SENDER_ID"],
+      ],
+      appId: import.meta.env["VITE_FIREBASE_DEV_APP_ID"],
+      measurementId: import.meta.env["VITE_FIREBASE_DEV_MEASUREMENT_ID"],
+    } as const)
+  : ({
+      apiKey: ["VITE_FIREBASE_PROD_API_KEY", import.meta.env["VITE_FIREBASE_PROD_API_KEY"]],
+      authDomain: [
+        "VITE_FIREBASE_PROD_AUTH_DOMAIN",
+        import.meta.env["VITE_FIREBASE_PROD_AUTH_DOMAIN"],
+      ],
+      projectId: [
+        "VITE_FIREBASE_PROD_PROJECT_ID",
+        import.meta.env["VITE_FIREBASE_PROD_PROJECT_ID"],
+      ],
+      storageBucket: [
+        "VITE_FIREBASE_PROD_STORAGE_BUCKET",
+        import.meta.env["VITE_FIREBASE_PROD_STORAGE_BUCKET"],
+      ],
+      messagingSenderId: [
+        "VITE_FIREBASE_PROD_MESSAGING_SENDER_ID",
+        import.meta.env["VITE_FIREBASE_PROD_MESSAGING_SENDER_ID"],
+      ],
+      appId: import.meta.env["VITE_FIREBASE_PROD_APP_ID"],
+      measurementId: import.meta.env["VITE_FIREBASE_PROD_MEASUREMENT_ID"],
+    } as const);
 
-  return {
-    apiKey: requiredEnv("VITE_FIREBASE_DEV_API_KEY", import.meta.env["VITE_FIREBASE_DEV_API_KEY"]),
-    authDomain: "surau-display-dev.firebaseapp.com",
-    projectId: "surau-display-dev",
-    storageBucket: "surau-display-dev.firebasestorage.app",
-    messagingSenderId: requiredEnv(
-      "VITE_FIREBASE_DEV_MESSAGING_SENDER_ID",
-      import.meta.env["VITE_FIREBASE_DEV_MESSAGING_SENDER_ID"],
-    ),
-    appId: requiredEnv("VITE_FIREBASE_DEV_APP_ID", import.meta.env["VITE_FIREBASE_DEV_APP_ID"]),
-  };
+function requiredEnv([name, value]: readonly [string, string | undefined]): string {
+  const trimmed = value?.trim();
+  if (!trimmed) {
+    throw new Error(
+      `Missing ${name}. Configure it in .env.local or deployment environment settings.`,
+    );
+  }
+  return trimmed;
 }
 
-const firebaseConfig = import.meta.env.DEV
-  ? getDevelopmentFirebaseConfig()
-  : productionFirebaseConfig;
+const appId = env.appId?.trim();
+const measurementId = env.measurementId?.trim();
 
+export const firebaseConfig = {
+  apiKey: requiredEnv(env.apiKey),
+  authDomain: requiredEnv(env.authDomain),
+  projectId: requiredEnv(env.projectId),
+  storageBucket: requiredEnv(env.storageBucket),
+  messagingSenderId: requiredEnv(env.messagingSenderId),
+  ...(appId ? { appId } : {}),
+  ...(measurementId ? { measurementId } : {}),
+} satisfies FirebaseOptions;
 
-console.log("🔥 Firebase environment:", import.meta.env.DEV ? "DEVELOPMENT" : "PRODUCTION");
-console.log("🔥 Firebase project:", firebaseConfig.projectId);
-
-// Initialize Firebase
-export const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+const appName = `surau-display-${environment}`;
+export const firebaseApp = getApps().some((existingApp) => existingApp.name === appName)
+  ? getApp(appName)
+  : initializeApp(firebaseConfig, appName);
+export const app = firebaseApp;
 export const auth = getAuth(app);
 export const db = getFirestore(app);
 export const storage = getStorage(app);
 
-// Initialize Analytics safely for browser rendering
 export const analytics =
-  typeof window !== "undefined"
+  typeof window !== "undefined" && appId
     ? isSupported().then((yes) => (yes ? getAnalytics(app) : null))
     : null;
 
-// Helper expected by custom hooks (e.g., useActivities)
 export const getFirebase = async () => ({
   app,
   auth,
