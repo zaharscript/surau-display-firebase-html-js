@@ -27,19 +27,33 @@ function Row({ a }: { a: Activity }) {
 
       {/* ACTIVITY INFORMATION */}
       <div className="min-w-0">
-        <h4 className="truncate text-2xl font-extrabold leading-tight text-cream uppercase sm:text-3xl">
-          {a.tajuk}
+        
+<h4 className="truncate text-2xl font-extrabold leading-tight uppercase sm:text-3xl">
+  <span
+    className={
+      a.is_batal
+        ? "text-cream/50 line-through decoration-destructive decoration-2"
+        : "text-cream"
+    }
+  >
+    {a.tajuk}
+  </span>
 
-          {a.is_batal && (
-            <span className="ml-2 text-sm font-bold text-destructive sm:text-base">
-              (DITANGGUHKAN)
-            </span>
-          )}
-        </h4>
+  {a.is_batal && (
+    <span className="ml-2 text-sm font-bold text-destructive sm:text-base">
+      (DITANGGUHKAN)
+    </span>
+  )}
+</h4>
 
-        <p className="mt-2 truncate text-lg font-semibold tracking-wide text-cream/70 uppercase sm:text-xl">
-          {a.penceramah || "-"}
-        </p>
+
+        <p
+  className={`mt-2 truncate text-lg font-semibold tracking-wide uppercase sm:text-xl ${
+    a.is_batal ? "text-cream/40" : "text-cream/70"
+  }`}
+>
+  {a.penceramah || "-"}
+</p>
 
         <p className="mt-2 truncate text-base text-cream/60 sm:text-lg">
           {a.nota || `${d.dd} ${d.mon}`}
@@ -51,7 +65,9 @@ function Row({ a }: { a: Activity }) {
         <img
           src={speakerPhoto}
           alt={a.penceramah || a.tajuk}
-          className="h-24 w-24 shrink-0 rounded-2xl border border-gold/30 object-cover object-top sm:h-28 sm:w-28"
+          className={`h-24 w-24 shrink-0 rounded-2xl border border-gold/30 object-cover object-top sm:h-28 sm:w-28 ${
+  a.is_batal ? "opacity-40 grayscale" : ""
+}`}
         />
       ) : (
         <div className="grid h-24 w-24 shrink-0 place-items-center rounded-2xl border border-gold/30 bg-gold/10 text-base font-bold text-gold sm:h-28 sm:w-28 sm:text-lg">
